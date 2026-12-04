@@ -63,7 +63,7 @@ Opciones:
   --agy         Instalar solo Antigravity CLI
   --ansible     Instalar solo Ansible Automation Engine y wrappers
   --storage     Configurar almacenamiento Android y soporte para OneDrive
-  --clis        Instalar CLIs de desarrollo (Node.js, Railway, Firebase, Vercel) y MCP
+  --clis        Instalar CLIs de desarrollo (Node.js, Railway, 1Password, Firebase, Vercel) y MCP
   -h, --help    Mostrar este mensaje de ayuda
 
 Ejemplo:
@@ -155,6 +155,7 @@ main() {
     echo -e "  - ${GREEN}ansible${RESET}       (Ansible CLI sobre Debian PRoot)"
     echo -e "  - ${GREEN}ansible-playbook${RESET} (Ansible Playbook sobre Debian PRoot)"
     echo -e "  - ${GREEN}railway${RESET}          (Railway CLI para monitoreo de bots)"
+    echo -e "  - ${GREEN}op${RESET}               (1Password CLI sobre Debian PRoot)"
     echo -e "  - ${GREEN}firebase${RESET}         (Firebase Tools CLI)"
     echo -e "  - ${GREEN}vercel${RESET}           (Vercel CLI)"
     echo -e "  - ${GREEN}node / npm / npx${RESET} (Entorno Node.js LTS nativo)"

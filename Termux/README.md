@@ -48,7 +48,7 @@ Termux/
     ├── 05_antigravity_cli.sh# Instala Google Antigravity CLI (agy)
     ├── 06_ansible.sh        # Instala Ansible Automation Engine en Debian + wrappers
     ├── 07_storage_onedrive.sh # Acceso a almacenamiento Android y soporte OneDrive con rclone
-    └── 08_dev_clis.sh       # Instala Node.js, Railway, Firebase, Vercel y configura MCP
+    └── 08_dev_clis.sh       # Instala Node.js, Railway, 1Password (op), Firebase, Vercel y configura MCP
 ```
 
 ---
@@ -161,6 +161,12 @@ Herramientas de despliegue, backend y gestión de proyectos integradas para desa
   ```bash
   railway login
   railway status
+  ```
+* **1Password CLI (`op`, gestión segura de secretos sobre PRoot):**
+  ```bash
+  op account add
+  eval $(op signin)
+  op run --env-file=.env.tpl -- node app.js
   ```
 * **Firebase Tools (Firestore y funciones):**
   ```bash

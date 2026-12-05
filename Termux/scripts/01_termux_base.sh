@@ -29,6 +29,7 @@ REQUIRED_PKGS=(
     openssl
     which
     rclone
+    rsync
 )
 
 for pkg_name in "${REQUIRED_PKGS[@]}"; do

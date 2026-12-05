@@ -87,6 +87,48 @@ else
     echo "--> 1Password CLI ya instalado: $(op --version 2>/dev/null || echo 'OK')"
 fi
 
+# 2c. Instalar Supabase CLI en Debian PRoot y configurar wrapper en Termux
+if ! command -v supabase >/dev/null 2>&1; then
+    echo "--> Instalando Supabase CLI vía PRoot Debian..."
+    MACHINE_ARCH="$(uname -m)"
+    case "$MACHINE_ARCH" in
+        aarch64|arm64) SB_ARCH="arm64" ;;
+        x86_64|amd64)  SB_ARCH="amd64" ;;
+        *)
+            echo "Error: arquitectura no soportada por Supabase CLI ($MACHINE_ARCH)" >&2
+            exit 1
+            ;;
+    esac
+    SB_TMP_DIR="$(mktemp -d "${TMPDIR:-/data/data/com.termux/files/usr/tmp}/sb-install-XXXXXX")"
+    curl -fsSL "https://github.com/supabase/cli/releases/latest/download/supabase_linux_${SB_ARCH}.tar.gz" -o "$SB_TMP_DIR/supabase.tar.gz"
+    tar -xzf "$SB_TMP_DIR/supabase.tar.gz" -C "$SB_TMP_DIR"
+    proot-distro login debian -- install -m 0755 "$SB_TMP_DIR/supabase" /usr/local/bin/supabase
+    rm -rf "$SB_TMP_DIR"
+
+    mkdir -p "$HOME/.config/supabase"
+    cat << 'EOF' > "$PREFIX_BIN/supabase"
+#!/data/data/com.termux/files/usr/bin/bash
+# Wrapper transparente para Supabase CLI sobre PRoot Debian (propaga SUPABASE_* y XDG_CONFIG_HOME)
+mkdir -p "$HOME/.config/supabase"
+ENV_ARGS=(
+    -e "HOME=$HOME"
+    -e "XDG_CONFIG_HOME=$HOME/.config"
+    -e "TERM=${TERM:-xterm-256color}"
+    -e "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/data/data/com.termux/files/usr/bin:$HOME/.local/bin"
+)
+while IFS='=' read -r -d '' k v; do
+    if [[ "$k" == SUPABASE_* ]]; then
+        ENV_ARGS+=(-e "$k=$v")
+    fi
+done < <(env -0)
+exec proot-distro login --work-dir "$PWD" "${ENV_ARGS[@]}" debian -- /usr/local/bin/supabase "$@"
+EOF
+    chmod +x "$PREFIX_BIN/supabase"
+    echo "--> Supabase CLI configurado."
+else
+    echo "--> Supabase CLI ya instalado: $(supabase --version 2>/dev/null | tail -n 1 || echo 'OK')"
+fi
+
 # 3. Instalar Firebase CLI y Vercel CLI vía npm
 if ! command -v firebase >/dev/null 2>&1; then
     echo "--> Instalando firebase-tools vía npm..."
@@ -162,6 +204,7 @@ echo "    - Node:     $(node --version 2>/dev/null || echo 'No disponible')"
 echo "    - npm:      v$(npm --version 2>/dev/null || echo 'No disponible')"
 echo "    - Railway:   $(railway --version 2>/dev/null || echo 'No disponible')"
 echo "    - 1Password: v$(op --version 2>/dev/null || echo 'No disponible')"
+echo "    - Supabase:  v$(supabase --version 2>/dev/null | tail -n 1 || echo 'No disponible')"
 echo "    - Firebase:  $(firebase --version 2>/dev/null || echo 'No disponible')"
 echo "    - Vercel:   $(vercel --version 2>/dev/null || echo 'No disponible')"
 
